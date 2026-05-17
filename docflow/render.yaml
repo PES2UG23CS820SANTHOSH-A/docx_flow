@@ -1,0 +1,44 @@
+databases:
+  - name: docflow-db
+    databaseName: docflow
+    user: docflow
+    plan: free
+
+services:
+  - type: web
+    name: docflow-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    rootDir: backend
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: docflow-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: UPLOAD_DIR
+        value: /tmp/docflow_uploads
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  - type: web
+    name: docflow-frontend
+    env: static
+    plan: free
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    rootDir: frontend
+    envVars:
+      - key: REACT_APP_API_URL
+        fromService:
+          name: docflow-backend
+          type: web
+          property: host
+          envVarKey: REACT_APP_API_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

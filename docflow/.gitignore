@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.env.local
+node_modules/
+build/
+dist/
+*.egg-info/
+.DS_Store
+/tmp/
+uploads/
