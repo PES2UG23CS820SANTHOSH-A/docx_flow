@@ -33,11 +33,7 @@ services:
     rootDir: frontend
     envVars:
       - key: REACT_APP_API_URL
-        fromService:
-          name: docflow-backend
-          type: web
-          property: host
-          envVarKey: REACT_APP_API_URL
+        value: https://docflow-backend.onrender.com
     routes:
       - type: rewrite
         source: /*
